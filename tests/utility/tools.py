@@ -245,6 +245,19 @@ class Lts2PbesTool(Tool):
         args.insert(1, '-f')
         return args
 
+class LtsconvertTool(Tool):
+    # An optional second input node is the mCRL2 specification with the data and action
+    # declarations of the input LTS, which is passed with --mcrl2
+    def __init__(self, label, name, toolpath, input_nodes, output_nodes, args):
+        assert 1 <= len(input_nodes) <= 2
+        super(LtsconvertTool, self).__init__(label, name, toolpath, input_nodes, output_nodes, args)
+
+    def arguments(self, working_directory = None, no_paths = False):
+        args = super(LtsconvertTool, self).arguments(working_directory, no_paths)
+        if len(self.input_nodes) == 2:
+            args[1] = '--mcrl2={}'.format(args[1])
+        return args
+
 class Lts2LpsTool(Tool):
     def __init__(self, label, name, toolpath, input_nodes, output_nodes, args):
         assert len(input_nodes) == 2
@@ -369,6 +382,8 @@ class ToolFactory(object):
             return Lts2PbesTool(label, name, toolpath, input_nodes, output_nodes, args)
         elif name in ['generatelts', 'lps2lts']:
             return Lps2LtsTool(label, name, toolpath, input_nodes, output_nodes, args)
+        elif name == 'ltsconvert':
+            return LtsconvertTool(label, name, toolpath, input_nodes, output_nodes, args)
         elif name == 'lts2lps':
             return Lts2LpsTool(label, name, toolpath, input_nodes, output_nodes, args)
         elif name == 'lpsconfcheck':

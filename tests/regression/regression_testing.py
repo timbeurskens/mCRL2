@@ -102,6 +102,7 @@ regression_tests = {
     'onepoint1'     : lambda name, settings: PbesrewrTest(name, [abspath('onepoint/1.txt')], 'quantifier-one-point', settings),
     'pbessolve'     : lambda name, settings: YmlTest(name, ymlfile('pbessolve'), [abspath('pbessolve-structure-graph/1.txt')], settings),
     'pbessolve-evidence-lts-format' : lambda name, settings: YmlTest(name, ymlfile('pbessolve-evidence-lts-format'), [mcrl2file('examples/academic/abp/abp.mcrl2'), abspath('pbessolve-evidence-lts-format/false.mcf')], settings),
+    'ltsconvert-data' : lambda name, settings: YmlTest(name, ymlfile('ltsconvert-data'), [mcrl2file('examples/academic/abp/abp.mcrl2')], settings),
     'pfnf1'         : lambda name, settings: PbesrewrTest(name, [abspath('pfnf/1.txt')], 'pfnf', settings),
     }
 

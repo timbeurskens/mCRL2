@@ -11,6 +11,9 @@ List of changes:
   - pbessolve now writes the evidence in the format of the extension of
     --evidence-file (.aut, .fsm or .dot) when it is given an LTS with --file,
     as it already did for an LPS. Before, it always wrote the .lts format.
+  - ltsconvert has the options --data and --mcrl2, like lts2pbes, to convert
+    .aut and .fsm files with data in their action labels to .lts files using
+    the data and action declarations of an mCRL2 specification.
 
 ===============================================================================
 Changes between toolset releases 202607.0 and 202507.0:

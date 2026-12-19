@@ -29,6 +29,8 @@ public:
   std::string infilename;
   std::string outfilename;
   std::string lpsfile;
+  data_file_type_t data_file_type = data_file_type_t::none_e;
+  std::string data_file; // The file with the data and action declarations, of type data_file_type.
   lts_type intype = lts_type::lts_none;
   lts_type outtype = lts_type::lts_none;
   lts_equivalence equivalence = lts_equivalence::lts_eq_none;
@@ -224,27 +226,39 @@ class ltsconvert_tool : public input_output_tool
         }
       }
 
-      mcrl2::lps::stochastic_specification spec;
-
-      if (!tool_options.lpsfile.empty())
+      // Without a data file, only straightforward translations are possible.
+      mcrl2::data::data_specification data;
+      mcrl2::process::action_label_list action_labels;
+      mcrl2::data::variable_list process_parameters;
+      switch (tool_options.data_file_type)
       {
-        // No lpsfile is given. Only straightforward translations are possible.
-        load_lps(spec, tool_options.lpsfile);
+        case data_file_type_t::lps_e:
+          read_lps_context(tool_options.data_file, data, action_labels, process_parameters);
+          break;
+        case data_file_type_t::data_e:
+          read_data_context(tool_options.data_file, data, action_labels);
+          break;
+        case data_file_type_t::mcrl2_e:
+          read_mcrl2_context(tool_options.data_file, data, action_labels);
+          break;
+        case data_file_type_t::none_e:
+          break;
       }
+      const bool extra_data_is_defined = tool_options.data_file_type != data_file_type_t::none_e;
 
       switch (tool_options.outtype)
       {
         case lts_type::lts_lts:
         {
           lts_lts_t l_out;
-          lts_convert(l,l_out,spec.data(),spec.action_labels(),spec.process().process_parameters(),!tool_options.lpsfile.empty());
+          lts_convert(l,l_out,data,action_labels,process_parameters,extra_data_is_defined);
           l_out.save(tool_options.outfilename);
           return true;
         }
         case lts_type::lts_lts_probabilistic:
         {
           probabilistic_lts_lts_t l_out;
-          lts_convert(l,l_out,spec.data(),spec.action_labels(),spec.process().process_parameters(),!tool_options.lpsfile.empty());
+          lts_convert(l,l_out,data,action_labels,process_parameters,extra_data_is_defined);
           l_out.save(tool_options.outfilename);
           return true;
         }
@@ -254,35 +268,35 @@ class ltsconvert_tool : public input_output_tool
         case lts_type::lts_aut:
         {
           lts_aut_t l_out;
-          lts_convert(l,l_out,spec.data(),spec.action_labels(),spec.process().process_parameters(),!tool_options.lpsfile.empty());
+          lts_convert(l,l_out,data,action_labels,process_parameters,extra_data_is_defined);
           l_out.save(tool_options.outfilename);
           return true;
         }
         case lts_type::lts_aut_probabilistic:
         {
           probabilistic_lts_aut_t l_out;
-          lts_convert(l,l_out,spec.data(),spec.action_labels(),spec.process().process_parameters(),!tool_options.lpsfile.empty());
+          lts_convert(l,l_out,data,action_labels,process_parameters,extra_data_is_defined);
           l_out.save(tool_options.outfilename);
           return true;
         }
         case lts_type::lts_fsm:
         {
           lts_fsm_t l_out;
-          lts_convert(l,l_out,spec.data(),spec.action_labels(),spec.process().process_parameters(),!tool_options.lpsfile.empty());
+          lts_convert(l,l_out,data,action_labels,process_parameters,extra_data_is_defined);
           l_out.save(tool_options.outfilename);
           return true;
         }
         case lts_type::lts_fsm_probabilistic:
         {
           probabilistic_lts_fsm_t l_out;
-          lts_convert(l,l_out,spec.data(),spec.action_labels(),spec.process().process_parameters(),!tool_options.lpsfile.empty());
+          lts_convert(l,l_out,data,action_labels,process_parameters,extra_data_is_defined);
           l_out.save(tool_options.outfilename);
           return true;
         }
         case lts_type::lts_dot:
         {
           lts_dot_t l_out;
-          lts_convert(l,l_out,spec.data(),spec.action_labels(),spec.process().process_parameters(),!tool_options.lpsfile.empty());
+          lts_convert(l,l_out,data,action_labels,process_parameters,extra_data_is_defined);
           l_out.save(tool_options.outfilename);
           return true;
         }
@@ -342,6 +356,13 @@ class ltsconvert_tool : public input_output_tool
                       "use FILE as the LPS from which the input LTS was generated; this might "
                       "be needed to store the correct parameter names of states when saving "
                       "in fsm format and to convert non-mCRL2 LTSs to a mCRL2 LTS.", 'l');
+      desc.add_option("data", make_file_argument("FILE"),
+                      "use FILE as the data and action specification, to convert non-mCRL2 LTSs "
+                      "to a mCRL2 LTS. FILE must be a .mcrl2 file which does not contain an init "
+                      "clause.");
+      desc.add_option("mcrl2", make_file_argument("FILE"),
+                      "use FILE as the data and action specification, to convert non-mCRL2 LTSs "
+                      "to a mCRL2 LTS. FILE must be a .mcrl2 file.", 'm');
       desc.add_option("in", make_mandatory_argument("FORMAT"),
                       "use FORMAT as the input format.", 'i').
       add_option("out", make_mandatory_argument("FORMAT"),
@@ -402,6 +423,21 @@ class ltsconvert_tool : public input_output_tool
         }
 
         tool_options.lpsfile = parser.option_argument("lps");
+        tool_options.data_file_type = data_file_type_t::lps_e;
+        tool_options.data_file = tool_options.lpsfile;
+      }
+      for (const auto& [option, type] : {std::pair{"data", data_file_type_t::data_e},
+                                         std::pair{"mcrl2", data_file_type_t::mcrl2_e}})
+      {
+        if (parser.options.count(option))
+        {
+          if (tool_options.data_file_type != data_file_type_t::none_e || 1 < parser.options.count(option))
+          {
+            parser.error("only one of the options --lps, --data and --mcrl2 can be used, once");
+          }
+          tool_options.data_file_type = type;
+          tool_options.data_file = parser.option_argument(option);
+        }
       }
       if (parser.options.count("in"))
       {
