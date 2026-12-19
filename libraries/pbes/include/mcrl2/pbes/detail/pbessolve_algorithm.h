@@ -33,6 +33,7 @@
 #include "mcrl2/pbes/find.h"
 #include "mcrl2/pbes/pbesinst_lazy_counter_example.h"
 #include "mcrl2/pbes/pbesinst_structure_graph2.h"
+#include "mcrl2/pbes/rewriters/one_point_rule_rewriter.h"
 
 namespace mcrl2::pbes_system::detail {
 
@@ -494,6 +495,14 @@ class pbessolve_tool
       // Based on the result remove the unnecessary equations related to counter example information. 
       mCRL2log(log::log_level_t::verbose) << "Removing unnecessary example information for other player." << std::endl;
       pbesspec = detail::remove_counterexample_info(second_pbes, !result, result);
+
+      // The translations of modal formulas match the parameters of an action with a quantifier
+      // over equalities, such as forall d: Int. val(d == 5) => X. In the first pass these are
+      // pure data expressions that the rewriter eliminates, but in the counter example equations
+      // they also guard propositional variables. Without the one point rule, the second
+      // instantiation would enumerate such quantifiers, which does not end for infinite sorts.
+      one_point_rule_rewriter one_point_rule;
+      replace_pbes_expressions(pbesspec, one_point_rule, false);
       mCRL2log(log::log_level_t::trace) << pbesspec << std::endl;
 
       structure_graph G;

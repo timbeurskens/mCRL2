@@ -1,0 +1,4 @@
+des (0, 3, 4)
+(0,"step(0, true)",1)
+(1,"battery(battery1, 233818, -64270, 26100, 495900)",2)
+(2,"planned_soc(battery1, 242039)",3)

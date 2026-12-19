@@ -1,0 +1,8 @@
+% Declarations for battery.aut: a state of charge measured, and then the one that was planned.
+sort Asset = struct battery1;
+
+act step: Nat # Bool;
+    battery: Asset # Int # Int # Int # Int;
+    planned_soc: Asset # Int;
+
+init delta;

@@ -1,0 +1,37 @@
+# Checks that pbessolve constructs the evidence for an LTS when the counter example equations
+# contain quantifiers over infinite sorts that the one point rule can remove (see
+# tests/regression/pbessolve-evidence-one-point).
+
+nodes:
+  l1:
+    type: aut
+  l2:
+    type: mcrl2
+  l3:
+    type: mcf
+  l4:
+    type: lts
+  l5:
+    type: pbes
+  l6:
+    type: aut
+
+tools:
+  t1:
+    input: [l1, l2]
+    output: [l4]
+    args: []
+    name: ltsconvert
+  t2:
+    input: [l4, l3]
+    output: [l5]
+    args: [-c]
+    name: lts2pbes
+  t3:
+    input: [l5, l4]
+    output: [l6]
+    args: []
+    name: pbessolve
+
+result: |
+  result = t3.value['solution']

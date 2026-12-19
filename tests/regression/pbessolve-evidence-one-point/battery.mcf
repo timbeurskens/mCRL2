@@ -1,0 +1,5 @@
+% The quantified parameters are matched with equalities that guard the counter example
+% equations, so pbessolve has to remove them with the one point rule to construct the evidence
+% instead of enumerating the integers.
+[true*] forall b: Asset, soc, setpoint, low, high, planned: Int .
+  [battery(b, soc, setpoint, low, high) . planned_soc(b, planned)] val(10 * abs(soc - planned) <= high)
