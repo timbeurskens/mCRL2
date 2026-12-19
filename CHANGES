@@ -8,6 +8,9 @@ List of changes:
     representation. As a consequence, .lps, .pbes, .lts and other binary files
     written by earlier versions of the toolset are rejected with an error;
     regenerate such files from their mCRL2 sources.
+  - pbessolve now writes the evidence in the format of the extension of
+    --evidence-file (.aut, .fsm or .dot) when it is given an LTS with --file,
+    as it already did for an LPS. Before, it always wrote the .lts format.
 
 ===============================================================================
 Changes between toolset releases 202607.0 and 202507.0:

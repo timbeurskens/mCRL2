@@ -101,6 +101,7 @@ regression_tests = {
     'lpsconfcheck1' : lambda name, settings: LpsconfcheckCtauTest(name, [mcrl2file('examples/academic/cabp/cabp.mcrl2')], 'T', (0, 18), settings),
     'onepoint1'     : lambda name, settings: PbesrewrTest(name, [abspath('onepoint/1.txt')], 'quantifier-one-point', settings),
     'pbessolve'     : lambda name, settings: YmlTest(name, ymlfile('pbessolve'), [abspath('pbessolve-structure-graph/1.txt')], settings),
+    'pbessolve-evidence-lts-format' : lambda name, settings: YmlTest(name, ymlfile('pbessolve-evidence-lts-format'), [mcrl2file('examples/academic/abp/abp.mcrl2'), abspath('pbessolve-evidence-lts-format/false.mcf')], settings),
     'pfnf1'         : lambda name, settings: PbesrewrTest(name, [abspath('pfnf/1.txt')], 'pfnf', settings),
     }
 

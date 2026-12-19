@@ -1,0 +1,62 @@
+# Checks that pbessolve, given the LTS from which the PBES was generated (--file=*.lts), writes the
+# evidence in the format of the extension of --evidence-file: the .aut evidence must be the .lts
+# evidence converted to .aut.
+
+nodes:
+  l1:
+    type: mcrl2
+  l2:
+    type: mcf
+  l3:
+    type: lps
+  l4:
+    type: lts
+  l5:
+    type: pbes
+  l6:
+    type: lts
+  l7:
+    type: aut
+  l8:
+    type: aut
+
+tools:
+  t1:
+    input: [l1]
+    output: [l3]
+    args: []
+    name: mcrl22lps
+  t2:
+    input: [l3]
+    output: [l4]
+    args: []
+    name: lps2lts
+  t3:
+    input: [l4, l2]
+    output: [l5]
+    args: [-c]
+    name: lts2pbes
+  t4:
+    input: [l5, l4]
+    output: [l6]
+    args: []
+    name: pbessolve
+  t5:
+    input: [l5, l4]
+    output: [l7]
+    args: []
+    name: pbessolve
+  t6:
+    input: [l6]
+    output: [l8]
+    args: []
+    name: ltsconvert
+  t7:
+    input: [l7, l8]
+    output: []
+    args: [-ebisim]
+    name: ltscompare
+
+result: |
+  result = (t4.value['solution'] == t5.value['solution'] and
+            t7.value['result'])

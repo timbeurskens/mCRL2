@@ -21,6 +21,10 @@
 #include "mcrl2/data/rewriter_tool.h"
 #include "mcrl2/lps/detail/instantiate_global_variables.h"
 #include "mcrl2/lps/io.h"
+#include "mcrl2/lts/detail/lts_convert.h"
+#include "mcrl2/lts/lts_aut.h"
+#include "mcrl2/lts/lts_dot.h"
+#include "mcrl2/lts/lts_fsm.h"
 #include "mcrl2/lts/lts_io.h"
 #include "mcrl2/pbes/pbes_input_tool.h"
 #include "mcrl2/pbes/detail/pbes_io.h"
@@ -61,6 +65,37 @@ data::rewriter construct_rewriter(const pbessolve_options& options, const pbes& 
   else
   {
     return data::rewriter(pbesspec.data(), options.rewrite_strategy);
+  }
+}
+
+/// \brief Saves an evidence LTS in the format that the extension of \a filename indicates, as
+///        the --evidence-file option documents, and in the .lts format when the extension
+///        indicates no LTS format.
+/// \param evidence The evidence LTS, as reconstructed from an LTS in the .lts format.
+/// \param filename The file to write the evidence to.
+inline
+void save_evidence_lts(const lts::lts_lts_t& evidence, const std::string& filename)
+{
+  const auto save_as = [&]<typename LTS>(LTS&& l)
+  {
+    lts::detail::lts_convert(evidence, l);
+    l.save(filename);
+  };
+
+  switch (lts::detail::guess_format(filename, false))
+  {
+    case lts::lts_type::lts_aut:
+      save_as(lts::lts_aut_t());
+      break;
+    case lts::lts_type::lts_fsm:
+      save_as(lts::lts_fsm_t());
+      break;
+    case lts::lts_type::lts_dot:
+      save_as(lts::lts_dot_t());
+      break;
+    default:
+      evidence.save(filename);
+      break;
   }
 }
 
@@ -127,7 +162,7 @@ bool run_solve(const pbes_system::pbes& pbesspec,
     {
       evidence_file = input_filename + ".evidence.lts";
     }
-    ltsspec.save(evidence_file);
+    save_evidence_lts(ltsspec, evidence_file);
     mCRL2log(log::log_level_t::verbose)
         << "Saved " << (result ? "witness" : "counter example") << " in "
         << evidence_file << std::endl;
